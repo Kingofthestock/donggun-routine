@@ -22,7 +22,7 @@
   --bg:#f7f8fa; --card:#ffffff; --card2:#f1f3f5;
   --text:#1a1d21; --sub:#697180; --faint:#9aa3b0; --line:#e7eaee;
   --accent:#10b981; --accent-dark:#059669; --accent-soft:#e6f7f0; --accent-soft2:#d1fae5;
-  --red:#ef4444; --red-soft:#fdecec; --amber:#f59e0b; --blue:#3b82f6;
+  --red:#ef4444; --red-soft:#fdecec; --amber:#f59e0b; --amber-soft:#fdf3e1; --blue:#3b82f6;
   --violet:#7c5cf0; --violet-soft:#efeafd;
   --heat0:#eceff3; --heat1:#c7ecdb; --heat2:#8edcba; --heat3:#3fc492; --heat4:#0ea472;
   --shadow:0 1px 3px rgba(20,30,40,.06), 0 1px 2px rgba(20,30,40,.04);
@@ -34,7 +34,7 @@
   --bg:#0f1316; --card:#181d22; --card2:#20262c;
   --text:#eaeef1; --sub:#98a3ad; --faint:#5f6a74; --line:#29313a;
   --accent:#2fd39a; --accent-dark:#25b985; --accent-soft:#12332a; --accent-soft2:#154236;
-  --red:#f47171; --red-soft:#3a1f22; --amber:#f5b04b; --blue:#6aa5f8;
+  --red:#f47171; --red-soft:#3a1f22; --amber:#f5b04b; --amber-soft:#33291a; --blue:#6aa5f8;
   --violet:#a78bfa; --violet-soft:#2b2347;
   --heat0:#20262c; --heat1:#12463a; --heat2:#166b52; --heat3:#1c9a70; --heat4:#2fd39a;
   --shadow:0 1px 3px rgba(0,0,0,.3);
@@ -47,7 +47,7 @@ body{
   min-height:100vh; overscroll-behavior-y:none;
   touch-action:manipulation;
 }
-#nav,.item,.wk-day,.cal-cell,.check,.chip,.seg,.mood,.ms,.goal-card,.more{-webkit-user-select:none;user-select:none}
+#nav,.item,.wk-row,.mo-cell,.cal-cell,.check,.chip,.seg,.mood,.ms,.goal-card,.gb-top,.more{-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 input,select,textarea{font:inherit;color:var(--text)}
 ::placeholder{color:var(--faint)}
@@ -137,31 +137,159 @@ input,select,textarea{font:inherit;color:var(--text)}
 .empty{padding:34px 10px;text-align:center;color:var(--faint);font-size:.9rem;line-height:1.7}
 .empty .big{font-size:1.9rem;display:block;margin-bottom:6px}
 
-/* ---------- 주간 스트립 ---------- */
-.week-strip{display:flex;align-items:center;gap:4px;margin-bottom:14px}
-.week-strip .wk-arrow{width:26px;height:56px;display:flex;align-items:center;justify-content:center;color:var(--faint);flex:none}
-.week-days{display:flex;flex:1;gap:4px}
-.wk-day{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:8px 0 7px;border-radius:13px;border:1.5px solid transparent;
+/* ---------- 오늘: 머리 (날짜 앞뒤로 넘기기) ---------- */
+.day-nav{display:flex;align-items:center;gap:2px;margin-left:-7px}
+.day-nav .dn{
+  width:28px;height:28px;border-radius:9px;flex:none;color:var(--faint);
+  font-size:1.15rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;
 }
-.wk-day .dow{font-size:.66rem;font-weight:700;color:var(--faint)}
-.wk-day .num{font-size:.95rem;font-weight:700}
-.wk-day .mini{width:5px;height:5px;border-radius:99px;background:var(--line)}
-.wk-day .mini.some{background:var(--amber)}
-.wk-day .mini.all{background:var(--accent)}
-.wk-day .mini.none{background:transparent}
-.wk-day.sel{background:var(--card);border-color:var(--accent);box-shadow:var(--shadow)}
-.wk-day.today .num{color:var(--accent-dark)}
-[data-theme="dark"] .wk-day.today .num{color:var(--accent)}
-.wk-day.sun .dow{color:#e0705f}
+.day-nav .dn:active{background:var(--card2)}
 
 /* ---------- 오늘 요약 ---------- */
-.today-sum{display:flex;align-items:center;gap:16px}
+.today-sum{display:flex;align-items:center;gap:14px;padding:12px 15px}
 .today-sum .ring-wrap{flex:none}
-.today-sum .ts-main{font-size:1.05rem;font-weight:800}
-.today-sum .ts-sub{font-size:.82rem;color:var(--sub);margin-top:3px}
-.today-sum .ts-streak{margin-top:7px}
+.today-sum .ts-body{flex:1;min-width:0}
+.today-sum .ts-main{font-size:1.02rem;font-weight:800}
+.today-sum .ts-sub{font-size:.8rem;color:var(--sub);margin-top:2px}
+.today-sum .ts-streak{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+
+/* ---------- 오늘: 먼저 할 것 ---------- */
+.focus-box{background:var(--amber-soft);border-radius:var(--radius);padding:12px 12px 6px;margin-bottom:14px}
+.fb-head{display:flex;align-items:center;justify-content:space-between;margin:0 3px 9px}
+.fb-head h2{font-size:.98rem;font-weight:800;display:flex;gap:6px;align-items:center}
+.fb-head .cnt{color:var(--faint);font-weight:600;font-size:.82rem}
+.fb-head button{color:var(--sub);font-size:.8rem;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--card)}
+.focus-box .item{box-shadow:none;margin-bottom:6px}
+/* 맨 위 두 칸(먼저 할 것 · 목표)은 한 줄짜리로 촘촘하게 — 첫 화면에 둘이 같이 들어오게 */
+.focus-box .item,.goal-box .item{padding:8px 10px 8px 12px;align-items:center}
+.focus-box .item-body,.goal-box .item-body{display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:3px}
+.focus-box .item-meta,.goal-box .item-meta{margin-top:0}
+.focus-box .subbar{flex-basis:100%;margin-top:2px}
+.focus-box .check,.goal-box .check{margin-top:0}
+.focus-box .more{height:26px}
+.focus-box .chip.pri{display:none}             /* 여기 있는 건 전부 '높음'이라 칩은 생략 */
+.fb-empty{font-size:.84rem;color:var(--sub);padding:0 4px 10px;line-height:1.65;word-break:keep-all}
+.fb-empty b{color:var(--red)}
+.fb-sub{font-size:.78rem;font-weight:800;color:var(--red);margin:10px 4px 6px}
+.fb-more{display:block;width:100%;text-align:center;font-size:.78rem;font-weight:700;color:var(--sub);padding:4px 0 8px}
+
+/* ---------- 오늘: 목표(분기 · 이번 달) + 연결된 루틴 ---------- */
+.goal-box{padding:13px 14px 10px}
+.gb-group+.gb-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gb-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.gb-head b{font-size:.82rem;font-weight:800;color:var(--sub)}
+.gb-head .gb-plus{
+  margin-left:auto;width:26px;height:26px;border-radius:8px;background:var(--card2);
+  color:var(--sub);font-weight:700;font-size:.95rem;line-height:1;
+}
+.gb-none{font-size:.8rem;color:var(--faint);padding:2px 0 4px}
+.gb-goal{padding:4px 0 6px}
+.gb-goal+.gb-goal{border-top:1px dashed var(--line);margin-top:6px;padding-top:10px}
+.gb-top{display:flex;align-items:center;gap:10px;cursor:pointer}
+.gb-title{flex:1;min-width:0;font-weight:700;font-size:.95rem;word-break:break-word}
+.gb-goal.gdone .gb-title{color:var(--faint);text-decoration:line-through}
+.gb-pct{flex:none;width:112px;display:flex;align-items:center;gap:7px}
+.gb-pct .progress{flex:1;height:7px}
+.gb-pct b{font-size:.8rem;min-width:34px;text-align:right}
+.gb-sub{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:.76rem;color:var(--sub)}
+.gb-info{flex:1;min-width:0;line-height:1.5}
+.gb-info b{color:var(--text)}
+.gb-info .done{color:var(--accent-dark);font-weight:700}
+[data-theme="dark"] .gb-info .done{color:var(--accent)}
+.gb-link{
+  flex:none;margin-left:auto;font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:8px;
+  color:var(--accent-dark);background:var(--accent-soft);
+}
+[data-theme="dark"] .gb-link{color:var(--accent)}
+.goal-box .item{box-shadow:none;background:var(--card2);margin:7px 0 0;padding:9px 10px 9px 12px}
+.gb-rest{font-size:.74rem;color:var(--faint);margin-top:5px}
+.gb-empty{font-size:.86rem;color:var(--sub);text-align:center;line-height:1.7;padding:6px 4px 12px;word-break:keep-all}
+.gb-adds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:4px}
+.rt-note{font-size:.8rem;color:var(--faint);padding:2px 6px 6px}
+
+/* ---------- 오늘: 이번 주 일정 ---------- */
+.sh-nav{display:flex;gap:5px;align-items:center}
+.sec-head .sh-nav .arw{min-width:30px;font-size:.95rem;line-height:1.2}
+.wk-card{padding:3px 12px}
+.wk-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 2px;min-height:46px}
+.wk-row+.wk-row{border-top:1px solid var(--line)}
+.wk-when{flex:none;width:32px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.wk-when b{
+  font-size:.95rem;font-weight:800;width:28px;height:28px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;
+}
+.wk-when i{font-style:normal;font-size:.62rem;font-weight:700;color:var(--faint);margin-top:1px}
+.wk-row.sun .wk-when i,.wk-row.sun:not(.today) .wk-when b{color:#e0705f}
+.wk-row.sat .wk-when i,.wk-row.sat:not(.today) .wk-when b{color:#5b8dd6}
+.wk-row.today .wk-when b{background:var(--accent);color:#fff}
+.wk-row.sel:not(.today) .wk-when b{box-shadow:inset 0 0 0 2px var(--accent)}
+.wk-row.sel{background:linear-gradient(90deg,var(--accent-soft),transparent 70%);border-radius:10px}
+.wk-evs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.wk-ev{
+  max-width:100%;font-size:.74rem;font-weight:700;line-height:1.55;padding:1px 7px;border-radius:6px;
+  background:var(--accent-soft2);color:var(--accent-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+[data-theme="dark"] .wk-ev{color:var(--accent)}
+.wk-ev i{font-style:normal;opacity:.75;margin-right:4px;font-variant-numeric:tabular-nums}
+.wk-ev.hi{background:var(--red-soft);color:var(--red)}
+.wk-ev.late{background:var(--amber-soft);color:#b7791f}
+.wk-ev.late::before{content:'⏰ ';font-size:.66rem}
+[data-theme="dark"] .wk-ev.late{color:var(--amber)}
+.wk-ev.ok{background:transparent;color:var(--faint);text-decoration:line-through;padding:1px 3px}
+.wk-more{font-size:.7rem;font-weight:700;color:var(--faint)}
+.wk-none{font-size:.76rem;color:var(--faint)}
+.wk-rt{flex:none;width:54px;display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.wk-rt .bar{width:22px;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.wk-rt .bar i{display:block;height:100%;border-radius:99px;background:var(--faint)}
+.wk-rt.full .bar i{background:var(--accent)}
+.wk-rt em{font-style:normal;font-size:.68rem;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-tip,.mo-tip{font-size:.68rem;color:var(--faint);margin:-6px 6px 4px}
+
+/* ---------- 오늘: 이번 달 미니 달력 ---------- */
+.mo-card{padding:12px 9px 8px}
+.mo-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mo-dow{text-align:center;font-size:.64rem;font-weight:700;color:var(--faint);padding:0 0 4px}
+.mo-dow.sun{color:#e0705f}
+.mo-dow.sat{color:#5b8dd6}
+.mo-cell{
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
+  padding:4px 0 5px;border-radius:10px;min-height:46px;border:1.5px solid transparent;
+}
+span.mo-cell{visibility:hidden}                 /* 다른 달 칸은 비워서 이 달만 또렷하게 */
+.mo-cell .n{
+  font-size:.78rem;font-weight:700;width:22px;height:22px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+}
+.mo-cell.sun:not(.today) .n{color:#e0705f}
+.mo-cell.sat:not(.today) .n{color:#5b8dd6}
+.mo-cell.past:not(.today) .n{opacity:.6}
+.mo-cell.today .n{background:var(--accent);color:#fff}
+.mo-cell.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mo-cell .dots{display:flex;gap:2px;height:5px;align-items:center}
+.mo-cell .dots i{width:5px;height:5px;border-radius:99px;background:var(--accent)}
+.mo-cell .dots i.hi{background:var(--red)}
+.mo-cell .dots i.ok{background:var(--line)}
+.mo-cell .dots b{font-size:.55rem;line-height:1;color:var(--faint);font-weight:800}
+.mo-cell .rt{display:block;width:56%;height:3px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:1px}
+.mo-cell .rt i{display:block;height:100%;border-radius:99px;background:var(--faint)}
+.mo-cell .rt.full i{background:var(--accent)}
+.mo-legend{display:flex;flex-wrap:wrap;gap:4px 11px;margin:9px 4px 0;font-size:.64rem;color:var(--faint);font-weight:600}
+.mo-legend span{display:inline-flex;align-items:center;gap:4px}
+.mo-legend i{width:5px;height:5px;border-radius:99px;flex:none}
+.mo-legend i.bar{width:13px;height:3px;background:var(--accent)}
+.mo-ups{margin:10px 2px 0;border-top:1px solid var(--line);padding-top:8px}
+.mo-ups .mu-t{font-size:.74rem;font-weight:800;color:var(--sub);margin:0 3px 3px}
+.mo-up{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:7px 3px;font-size:.86rem;border-radius:8px}
+.mo-up:active{background:var(--card2)}
+.mo-up .d{flex:none;width:54px;font-size:.74rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.mo-up .tx{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-up .tm{flex:none;font-size:.72rem;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
+.mo-up .hi{display:inline-block;width:6px;height:6px;border-radius:99px;background:var(--red);margin-right:6px;vertical-align:middle}
+.mo-ups .fb-more{padding:6px 0 2px}
+/* 데스크톱 — 왼쪽 '오늘', 오른쪽 '이번 주 · 이번 달'을 나란히 */
+@media (min-width:960px){
+  .today-cols>div>.sec-head:first-child{margin-top:2px}
+}
 
 .ring{transform:rotate(-90deg)}
 .ring .track{stroke:var(--card2)}
@@ -204,9 +332,6 @@ input,select,textarea{font:inherit;color:var(--text)}
 .subbar span{font-size:.7rem;color:var(--faint);font-weight:700}
 .more{flex:none;color:var(--faint);width:30px;height:30px;border-radius:9px;font-size:1.05rem;letter-spacing:.5px}
 .more:active{background:var(--card2)}
-.overdue-box{background:var(--red-soft);border-radius:var(--radius);padding:12px;margin-bottom:14px}
-.overdue-box .ob-title{font-weight:800;font-size:.88rem;color:var(--red);margin-bottom:8px}
-.overdue-box .item{box-shadow:none;margin-bottom:6px}
 .ob-actions{display:flex;gap:6px;flex:none;align-self:center}
 
 /* ---------- 회고 ---------- */
@@ -791,6 +916,19 @@ textarea.input{resize:vertical;min-height:64px}
 .menu-list{display:flex;flex-direction:column;gap:4px;padding-bottom:4px}
 .menu-list .btn{justify-content:flex-start;background:transparent;padding:13px 10px;font-size:.98rem}
 .menu-list .btn:active{background:var(--card2)}
+.f-hint{font-size:.72rem;color:var(--faint);margin-top:6px;line-height:1.5}
+.m-desc{color:var(--sub);font-size:.86rem;line-height:1.6;margin:-8px 0 12px;word-break:keep-all}
+.m-desc b{color:var(--text)}
+.rm-goal{display:block;font-size:.72rem;font-weight:600;color:var(--sub);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 목표에 루틴 연결 고르기 */
+.menu-list .gr-pick{gap:10px;padding:11px 10px}
+.gr-pick .gr-box{
+  flex:none;width:22px;height:22px;border-radius:99px;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:.7rem;font-weight:900;
+}
+.gr-pick.on{background:var(--accent-soft)}
+.gr-pick.on .gr-box{background:var(--accent);border-color:var(--accent);color:#fff}
 .slider-row{display:flex;align-items:center;gap:12px}
 .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
 .slider-row b{width:44px;text-align:right}
@@ -973,7 +1111,7 @@ textarea.input{resize:vertical;min-height:64px}
    동건루틴 v1.0 — 할 일 · 루틴 · 목표 · 통계 · 공유
    데이터는 이 기기(localStorage)에만 저장됩니다.
    ============================================================ */
-const APP_VERSION = '1.14.5';
+const APP_VERSION = '1.15.0';
 const LS_KEY = 'dgr_data';
 const MOODS = ['😄','🙂','😐','😕','😢'];
 const KD = ['일','월','화','수','목','금','토'];
@@ -1256,6 +1394,33 @@ function linkedStats(gid) {
   return { total: ts.length, done: ts.filter(t => t.done).length };
 }
 const allTags = () => [...new Set(S.todos.flatMap(t => t.tags || []))];
+
+/* 목표 ↔ 루틴 — 루틴에 goalId를 달면 오늘 탭에서 그 목표 바로 아래에 함께 보여요 */
+const routinesOfGoal = gid => activeRoutines().filter(r => r.goalId === gid);
+const daysLabel = days => days.length === 7 ? '매일'
+  : days.join() === '1,2,3,4,5' ? '평일' : days.join() === '0,6' ? '주말' : days.map(i => KD[i]).join('·');
+// 기간을 짧게 — 4분기 · 11월 · 2026년 (올해가 아니면 연도를 붙여요)
+function periodShort(type, key) {
+  const y = key.slice(0, 4), pre = y === yearKeyOf(todayStr()) ? '' : `${y}년 `;
+  if (type === 'month') return `${pre}${+key.slice(5, 7)}월`;
+  if (type === 'quarter') return `${pre}${key.slice(6)}분기`;
+  return `${y}년`;
+}
+// 오늘 탭 '목표' 칸 — 보고 있는 날짜가 속한 분기 → 달 순서, 달성한 건 뒤로
+function focusGoalGroups(d) {
+  return [['quarter', quarterKeyOf(d)], ['month', monthKeyOf(d)]].map(([type, key]) => ({
+    type, key,
+    goals: goalsFor(type, key).sort((a, b) => (a.done - b.done) || (a.createdAt || '').localeCompare(b.createdAt || ''))
+  }));
+}
+// 목표 고르기 목록 — 기간이 끝나지 않은 목표 + 지금 연결돼 있는 목표
+function goalOptionsHTML(selId) {
+  const t = todayStr(), ord = { quarter: 0, month: 1, year: 2 };
+  return S.goals
+    .filter(g => g.id === selId || (!g.done && periodRange(g.type, g.period).end >= t))
+    .sort((a, b) => (ord[a.type] - ord[b.type]) || a.period.localeCompare(b.period))
+    .map(g => `<option value="${g.id}" ${g.id === selId ? 'selected' : ''}>[${periodShort(g.type, g.period)}] ${esc(g.title)}</option>`).join('');
+}
 
 /* ============================================================
    포트폴리오(자산) — '내 포트폴리오' 첫 화면 요약을 그대로 반영
@@ -2463,7 +2628,10 @@ function memoTimeLabel(iso) {
 /* ---------- 뷰 상태 ---------- */
 const V = {
   tab: 'today',
-  date: todayStr(),                 // 오늘 탭에서 보고 있는 날짜
+  date: todayStr(),                 // 오늘 탭에서 보고 있는 날짜 (바꿀 땐 setDate)
+  wkShift: 0,                       // 오늘 탭 '이번 주' 칸을 몇 주 넘겨 보는지 (날짜를 바꾸면 0으로)
+  moShift: 0,                       // 오늘 탭 '이번 달' 칸을 몇 달 넘겨 보는지
+  odAll: false,                     // 오늘 탭 '밀린 일' 전부 펼치기
   calMonth: monthKeyOf(todayStr()), // 달력 탭 월
   calSel: todayStr(),               // 달력 탭 선택일
   calView: 'month',                 // 달력 탭 보기 (month = 월간 격자 | agenda = 목록)
@@ -2641,6 +2809,10 @@ function trashRestore(id) {
         const t = S.todos.find(x => x.id === tid);
         if (t && !t.goalId) t.goalId = it.id;
       }
+      for (const rid of (d.routineIds || [])) {
+        const r = S.routines.find(x => x.id === rid);
+        if (r && !r.goalId) r.goalId = it.id;
+      }
       break;
   }
   S.trash.splice(i, 1);
@@ -2685,7 +2857,7 @@ function todoHTML(t, { showDate = false } = {}) {
   const meta = [
     t.time ? `<span class="chip accent">🕐 ${t.time}</span>` : '',
     showDate ? `<span class="chip">${fmtKoShort(t.date)}</span>` : '',
-    t.priority === 2 ? `<span class="chip red">높음</span>` : '',
+    t.priority === 2 ? `<span class="chip red pri">높음</span>` : '',
     ...(t.tags || []).map(tag => `<span class="chip"># ${esc(tag)}</span>`),
     g ? `<span class="chip">🎯 ${esc(g.title.length > 10 ? g.title.slice(0, 10) + '…' : g.title)}</span>` : '',
     t.memo ? `<span class="chip">📝</span>` : ''
@@ -2701,18 +2873,17 @@ function todoHTML(t, { showDate = false } = {}) {
     <button class="more" data-action="todo-menu" data-id="${t.id}" aria-label="메뉴">⋯</button>
   </div>`;
 }
-function routineItemHTML(r, d) {
+// goalChip: 연결된 목표 이름을 칩으로 (목표 바로 아래에 그릴 땐 끄기)
+function routineItemHTML(r, d, { goalChip = true } = {}) {
   const done = isRDone(r.id, d);
   const stk = rCurStreak(r);
   const future = d > todayStr();
+  const g = goalChip && r.goalId ? goalById(r.goalId) : null;
   return `<div class="item routine ${done ? 'done' : ''}" data-action="edit-routine" data-id="${r.id}">
     <button class="check" data-action="toggle-routine" data-id="${r.id}" data-date="${d}" ${future ? 'disabled style="opacity:.35"' : ''} aria-label="완료">✓</button>
     <div class="item-body">
       <div class="item-title">${esc(r.title)}</div>
-      <div class="item-meta">
-        ${r.time ? `<span class="chip accent">🕐 ${r.time}</span>` : ''}
-        ${stk > 0 ? `<span class="chip">🔥 ${stk}일 연속</span>` : ''}
-      </div>
+      <div class="item-meta">${r.time ? `<span class="chip accent">🕐 ${r.time}</span>` : ''}${stk > 0 ? `<span class="chip">🔥 ${stk}일 연속</span>` : ''}${g ? `<span class="chip">🎯 ${esc(g.title.length > 10 ? g.title.slice(0, 10) + '…' : g.title)}</span>` : ''}</div>
     </div>
   </div>`;
 }
@@ -2813,11 +2984,177 @@ function reflHTML(d) {
 }
 
 /* ============================================================
-   오늘 뷰
+   오늘 뷰 — 위에서부터 '먼저 할 것 → 목표(+목표 루틴) → 할 일 · 루틴 → 이번 주 → 이번 달',
+   그 아래로 기록 · 식단/운동/독서 · 글 · 회고, 맨 끝에 자산 한 줄 · 명언 · 영어
    ============================================================ */
+// 오늘 탭에서 보는 날짜를 바꿀 땐 항상 이걸로 — '이번 주 · 이번 달' 칸 넘김도 함께 제자리로
+function setDate(d) { V.date = d; V.wkShift = 0; V.moShift = 0; V.odAll = false; }
+function todayTitle(d) {
+  const n = diffDays(todayStr(), d);
+  const rel = { 0: '오늘', 1: '내일', 2: '모레', '-1': '어제', '-2': '그저께' }[n];
+  if (rel) return rel;
+  if (Math.abs(n) <= 7) return n > 0 ? `${n}일 뒤` : `${-n}일 전`;
+  return `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
+}
+
+// 🔥 먼저 할 것 — 그날 중요도 '높음'인 할 일 + (오늘 볼 때) 밀린 일
+function todayFocusHTML(d, first, overdue) {
+  const OD_SHOW = 2;                       // 밀린 일이 많아도 아래 '목표'가 첫 화면에서 밀려나지 않게
+  const done = first.filter(x => x.done).length;
+  const ods = V.odAll ? overdue : overdue.slice(0, OD_SHOW);
+  return `<div class="focus-box">
+    <div class="fb-head">
+      <h2>🔥 먼저 할 것${first.length ? ` <span class="cnt">${done}/${first.length}</span>` : ''}</h2>
+      <button data-action="add-first" data-date="${d}">＋ 추가</button>
+    </div>
+    ${first.map(x => todoHTML(x)).join('')}
+    ${first.length ? '' : `<div class="fb-empty">${d === todayStr() ? '오늘' : '이 날'} 먼저 할 일이 아직 없어요. 할 일의 중요도를 <b>높음</b>으로 두면 여기에 올라와요.</div>`}
+    ${overdue.length ? `<div class="fb-sub">⏰ 밀린 일 ${overdue.length}개</div>
+      ${ods.map(x => `<div class="item p${x.priority}" data-action="edit-todo" data-id="${x.id}">
+        <button class="check" data-action="toggle-todo" data-id="${x.id}" aria-label="완료">✓</button>
+        <div class="item-body"><div class="item-title">${esc(x.title)}</div>
+          <div class="item-meta"><span class="chip red">${fmtKoShort(x.date)} ${KD[dow(x.date)]}</span>${x.priority === 2 ? '<span class="chip red">높음</span>' : ''}</div></div>
+        <div class="ob-actions"><button class="btn btn-sm" data-action="move-today" data-id="${x.id}">오늘로</button></div>
+      </div>`).join('')}
+      ${overdue.length > OD_SHOW ? `<button class="fb-more" data-action="od-more">${V.odAll ? '접기 ▴' : `밀린 일 ${overdue.length - OD_SHOW}개 더 보기 ▾`}</button>` : ''}` : ''}
+  </div>`;
+}
+
+// 🎯 목표 — 분기 · 이번 달 목표, 그리고 거기에 연결된 그날의 루틴을 바로 체크
+function todayGoalsHTML(d, groups, rs) {
+  const head = `<div class="sec-head"><h2>🎯 목표</h2><button data-action="tab" data-tab="goals">목표 탭 ›</button></div>`;
+  if (!groups.some(g => g.goals.length)) return head + `<div class="card goal-box">
+    <div class="gb-empty">${groups.map(g => periodShort(g.type, g.key)).join(' · ')} 목표를 세워보세요.<br>목표에 루틴을 연결하면 여기서 바로 체크할 수 있어요.</div>
+    <div class="gb-adds">${groups.map(g => `<button class="btn btn-sm" data-action="today-goal-add" data-type="${g.type}" data-key="${g.key}">＋ ${periodShort(g.type, g.key)} 목표</button>`).join('')}</div>
+  </div>`;
+  return head + `<div class="card goal-box">${groups.map(grp => {
+    const dd = ddayLabel(grp.type, grp.key), nm = periodShort(grp.type, grp.key);
+    return `<div class="gb-group">
+      <div class="gb-head"><b>${nm} 목표</b><span class="chip ${dd.cls}">${dd.txt}</span>
+        <button class="gb-plus" data-action="today-goal-add" data-type="${grp.type}" data-key="${grp.key}" aria-label="${nm} 목표 추가">＋</button></div>
+      ${grp.goals.length ? grp.goals.map(g => goalRowHTML(g, d, rs)).join('') : `<div class="gb-none">아직 세운 ${nm} 목표가 없어요</div>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+function goalRowHTML(g, d, rs) {
+  const p = goalProg(g);
+  const linked = routinesOfGoal(g.id);
+  const mine = rs.filter(r => r.goalId === g.id);
+  const ms = g.milestones || [];
+  const ls = linkedStats(g.id);
+  const info = [
+    hasMetric(g) ? metricSummary(g.metric).line : ms.length ? `📍 단계 ${ms.filter(x => x.done).length}/${ms.length}` : '',
+    ls.total ? `🔗 할 일 ${ls.done}/${ls.total}` : ''
+  ].filter(Boolean).join(' · ');
+  return `<div class="gb-goal ${g.done ? 'gdone' : ''}">
+    <div class="gb-top" data-action="edit-goal" data-id="${g.id}">
+      <div class="gb-title">${g.done ? '🏆 ' : ''}${esc(g.title)}</div>
+      <div class="gb-pct"><div class="progress"><div style="width:${p}%"></div></div><b>${p}%</b></div>
+    </div>
+    <div class="gb-sub">
+      ${info ? `<span class="gb-info">${info}</span>` : ''}
+      <button class="gb-link" data-action="goal-routines" data-id="${g.id}">${linked.length ? `🔁 루틴 ${linked.length}개` : '＋ 루틴 연결'}</button>
+    </div>
+    ${mine.map(r => routineItemHTML(r, d, { goalChip: false })).join('')}
+    ${linked.length && !mine.length ? `<div class="gb-rest">이 날은 연결된 루틴이 쉬는 날이에요</div>` : ''}
+  </div>`;
+}
+
+// 📅 이번 주 — 하루 한 줄: 할 일 제목(시간 · 중요도) + 루틴 달성
+function weekSchedHTML() {
+  const t = todayStr();
+  const days = weekDates(addDays(V.date, 7 * V.wkShift));
+  const off = Math.round(diffDays(weekDates(t)[0], days[0]) / 7);
+  const label = off === 0 ? '이번 주' : off === 1 ? '다음 주' : off === -1 ? '지난 주' : off > 0 ? `${off}주 뒤` : `${-off}주 전`;
+  const rows = days.map(wd => {
+    const ts = sortTodos(todosOf(wd));
+    const shown = ts.slice(0, 4);
+    const rs = routinesFor(wd);
+    const rdone = rs.filter(r => isRDone(r.id, wd)).length;
+    const ref = S.reflections[wd];
+    const w = dow(wd), fut = wd > t;
+    // 지난 날에 못 한 일은 '밀림' 색으로 — 앞으로 할 일과 헷갈리지 않게
+    const evs = shown.map(x => `<span class="wk-ev${x.done ? ' ok' : wd < t ? ' late' : x.priority === 2 ? ' hi' : ''}">${x.time ? `<i>${x.time}</i>` : ''}${esc(x.title)}</span>`).join('')
+      + (ts.length > shown.length ? `<span class="wk-more">+${ts.length - shown.length}</span>` : '')
+      + (ts.length ? '' : `<span class="wk-none">${ref && ref.mood != null ? MOODS[ref.mood] + ' ' : ''}${wd >= t ? '할 일 없음' : ''}</span>`);
+    const rt = !rs.length ? '' : fut ? `<em>🔁 ${rs.length}</em>`
+      : `<span class="bar"><i style="width:${Math.round(rdone / rs.length * 100)}%"></i></span><em>${rdone}/${rs.length}</em>`;
+    return `<button class="wk-row${wd === t ? ' today' : ''}${wd === V.date ? ' sel' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}"
+      data-action="pick-day" data-date="${wd}" data-long="add-todo-date" aria-label="${fmtKo(wd)} 보기">
+      <span class="wk-when"><b>${+wd.slice(8)}</b><i>${KD[w]}</i></span>
+      <span class="wk-evs">${evs}</span>
+      <span class="wk-rt${!fut && rs.length && rdone >= rs.length ? ' full' : ''}" title="루틴 ${rdone}/${rs.length}">${rt}</span>
+    </button>`;
+  }).join('');
+  return `<div class="sec-head"><h2>📅 ${label} <span class="cnt">${fmtKoShort(days[0])} – ${fmtKoShort(days[6])}</span></h2>
+      <div class="sh-nav">
+        <button class="arw" data-action="wk-nav" data-d="-1" aria-label="이전 주">‹</button>
+        <button class="arw" data-action="wk-nav" data-d="1" aria-label="다음 주">›</button>
+      </div></div>
+    <div class="card wk-card">${rows}</div>
+    <div class="wk-tip">날짜를 누르면 그 날을 보고, 길게 누르면 바로 할 일을 더해요</div>`;
+}
+
+// 🗓️ 이번 달 — 한 달 미니 달력(점 = 할 일, 막대 = 루틴 달성) + 이번 주 다음으로 남은 일정
+function monthMiniHTML() {
+  const t = todayStr();
+  const key = periodShift('month', monthKeyOf(V.date), V.moShift);
+  const m = +key.slice(5, 7);
+  const isCur = key === monthKeyOf(t);
+  const ws = S.settings.weekStart;
+  const dows = Array.from({ length: 7 }, (_, i) => (ws + i) % 7);
+  const cells = monthGridDates(key).map(d => {
+    if (monthKeyOf(d) !== key) return '<span class="mo-cell"></span>';
+    const ts = sortTodos(todosOf(d));
+    const rs = d <= t ? routinesFor(d) : [];   // 아직 안 온 날의 루틴 게이지는 의미가 없어요
+    const rdone = rs.filter(r => isRDone(r.id, d)).length;
+    const w = dow(d);
+    return `<button class="mo-cell${d === t ? ' today' : ''}${d === V.date ? ' sel' : ''}${d < t ? ' past' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}"
+      data-action="pick-day" data-date="${d}" data-long="add-todo-date" aria-label="${fmtKo(d)} · 할 일 ${ts.length}개">
+      <span class="n">${+d.slice(8)}</span>
+      <span class="dots">${ts.slice(0, 3).map(x => `<i class="${x.done ? 'ok' : x.priority === 2 ? 'hi' : ''}"></i>`).join('')}${ts.length > 3 ? '<b>+</b>' : ''}</span>
+      ${rdone ? `<span class="rt${rdone >= rs.length ? ' full' : ''}"><i style="width:${Math.round(rdone / rs.length * 100)}%"></i></span>` : ''}
+    </button>`;
+  }).join('');
+  // 남은 일정 — '이번 주' 칸이 끝난 다음 날부터 이 달 말까지, 아직 안 한 할 일
+  const { start, end } = periodRange('month', key);
+  const wkEnd = weekDates(t)[6];
+  const from = wkEnd >= start ? addDays(wkEnd, 1) : start;
+  const ups = from > end ? [] : S.todos.filter(x => !x.done && x.date >= from && x.date <= end)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99:99').localeCompare(b.time || '99:99') || (b.priority - a.priority));
+  const UP_SHOW = 6;
+  const calSel = monthKeyOf(V.date) === key ? V.date : isCur ? t : start;
+  return `<div class="sec-head"><h2>🗓️ ${isCur ? '이번 달' : periodShort('month', key)}${isCur ? ` <span class="cnt">${m}월</span>` : ''}</h2>
+      <div class="sh-nav">
+        <button class="arw" data-action="mo-nav" data-d="-1" aria-label="이전 달">‹</button>
+        <button class="arw" data-action="mo-nav" data-d="1" aria-label="다음 달">›</button>
+        <button data-action="open-cal" data-k="${key}" data-date="${calSel}">달력 ›</button>
+      </div></div>
+    <div class="card mo-card">
+      <div class="mo-grid">
+        ${dows.map(i => `<div class="mo-dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${KD[i]}</div>`).join('')}
+        ${cells}
+      </div>
+      <div class="mo-legend">
+        <span><i style="background:var(--accent)"></i> 할 일</span>
+        <span><i style="background:var(--red)"></i> 먼저 할 것</span>
+        <span><i class="bar"></i> 루틴 달성</span>
+      </div>
+      ${ups.length ? `<div class="mo-ups">
+        <div class="mu-t">📌 ${from === start ? `${m}월 일정` : '이번 주 다음 일정'} ${ups.length}개</div>
+        ${ups.slice(0, UP_SHOW).map(x => `<button class="mo-up" data-action="edit-todo" data-id="${x.id}">
+          <span class="d">${fmtKoShort(x.date)} ${KD[dow(x.date)]}</span>
+          <span class="tx">${x.priority === 2 ? '<i class="hi"></i>' : ''}${esc(x.title)}</span>
+          ${x.time ? `<span class="tm">${x.time}</span>` : ''}
+        </button>`).join('')}
+        ${ups.length > UP_SHOW ? `<button class="fb-more" data-action="open-cal" data-k="${key}" data-date="${calSel}">${ups.length - UP_SHOW}개 더 — 달력에서 보기 ›</button>` : ''}
+      </div>` : ''}
+    </div>`;
+}
+
 function renderToday() {
   const d = V.date, t = todayStr();
-  const isToday = d === t;
+  const isToday = d === t, past = d < t;
   const ts = sortTodos(todosOf(d));
   const rs = routinesFor(d);
   const st = dayStats(d);
@@ -2827,35 +3164,21 @@ function renderToday() {
   const quote = dailyQuote(d);
   const eng = dailyEnglish(d);
 
-  // 주간 스트립
-  const week = weekDates(d).map(wd => {
-    const s = dayStats(wd);
-    const mini = s.total === 0 ? 'none' : s.done >= s.total ? 'all' : s.done > 0 ? 'some' : '';
-    return `<button class="wk-day ${wd === d ? 'sel' : ''} ${wd === t ? 'today' : ''} ${dow(wd) === 0 ? 'sun' : ''}" data-action="pick-day" data-date="${wd}" data-long="add-todo-date">
-      <span class="dow">${KD[dow(wd)]}</span><span class="num">${+wd.slice(8)}</span><span class="mini ${mini}"></span>
-    </button>`;
-  }).join('');
+  // 목표(분기 · 이번 달)에 연결된 루틴은 목표 바로 아래로, 나머지는 '루틴' 칸으로
+  const groups = focusGoalGroups(d);
+  const shownGoal = new Set(groups.flatMap(g => g.goals.map(x => x.id)));
+  const otherRs = rs.filter(r => !(r.goalId && shownGoal.has(r.goalId)));
+  const goalRsN = rs.length - otherRs.length;
+  const otherDone = otherRs.filter(r => isRDone(r.id, d)).length;
 
-  // 밀린 할 일 (오늘 볼 때만)
-  let overdueHTML = '';
-  if (isToday) {
-    const od = sortTodos(S.todos.filter(x => !x.done && x.date < t)).slice(0, 20);
-    if (od.length) {
-      overdueHTML = `<div class="overdue-box">
-        <div class="ob-title">⏰ 밀린 할 일 ${od.length}개</div>
-        ${od.map(x => `<div class="item p${x.priority}" data-action="edit-todo" data-id="${x.id}">
-          <button class="check" data-action="toggle-todo" data-id="${x.id}">✓</button>
-          <div class="item-body"><div class="item-title">${esc(x.title)}</div>
-            <div class="item-meta"><span class="chip red">${fmtKoShort(x.date)}</span></div></div>
-          <div class="ob-actions">
-            <button class="btn btn-sm" data-action="move-today" data-id="${x.id}">오늘로</button>
-          </div>
-        </div>`).join('')}
-      </div>`;
-    }
-  }
+  // 먼저 할 것 = 중요도 '높음' (+ 오늘이면 밀린 일). 지난 날짜는 나누지 않고 한 목록으로
+  const first = past ? [] : ts.filter(x => x.priority === 2);
+  const rest = past ? ts : ts.filter(x => x.priority !== 2);
+  const restDone = rest.filter(x => x.done).length;
+  const overdue = !isToday ? [] : S.todos.filter(x => !x.done && x.date < t)
+    .sort((a, b) => (b.priority - a.priority) || b.date.localeCompare(a.date) || (a.time || '99:99').localeCompare(b.time || '99:99'));
 
-  const doneMsg = st.total === 0 ? '오늘 일정을 추가해보세요' :
+  const doneMsg = st.total === 0 ? (isToday ? '오늘 일정을 추가해보세요' : '이 날은 일정이 없어요') :
     pct === 100 ? '완벽해요! 모두 완료 🎉' : `${st.done}/${st.total} 완료`;
 
   // 자산 한 줄 — 자산 탭까지 안 가도 매일 눈에 들어오게
@@ -2875,9 +3198,28 @@ function renderToday() {
       </div>
     </div>`;
 
+  const todoSec = rest.length ? `
+    <div class="sec-head"><h2>✅ ${first.length ? '그 밖의 할 일' : '할 일'} <span class="cnt">${restDone}/${rest.length}</span></h2></div>
+    ${rest.map(x => todoHTML(x)).join('')}` : first.length ? '' : `
+    <div class="sec-head"><h2>✅ 할 일 <span class="cnt">0</span></h2></div>
+    <div class="card empty"><span class="big">🌱</span>${isToday ? '오늘은' : '이 날은'} 아직 할 일이 없어요<br>＋ 버튼으로 추가해보세요</div>`;
+  const routineSec = `
+    <div class="sec-head"><h2>🔁 ${goalRsN ? '그 밖의 루틴' : '루틴'} <span class="cnt">${otherDone}/${otherRs.length}</span></h2>
+      <button data-action="manage-routines">관리</button></div>
+    ${otherRs.length ? otherRs.map(r => routineItemHTML(r, d)).join('')
+      : !activeRoutines().length ? `<div class="card empty"><span class="big">🔁</span>매일 반복할 루틴을 만들어 습관을 쌓아보세요<br><button class="btn btn-primary btn-sm" style="margin-top:10px" data-action="add-routine">＋ 루틴 만들기</button></div>`
+      : `<div class="rt-note">${goalRsN ? '이 날의 루틴은 모두 위 목표 아래에 있어요' : '이 날은 예정된 루틴이 없어요'}</div>`}`;
+
   $('[data-view=today]').innerHTML = `
     <div class="vhead">
-      <div><h1>${isToday ? '오늘' : fmtKo(d)}</h1><div class="sub">${isToday ? fmtKo(d) : ''}</div></div>
+      <div>
+        <h1>${todayTitle(d)}</h1>
+        <div class="sub day-nav">
+          <button class="dn" data-action="day-nav" data-d="-1" aria-label="이전 날">‹</button>
+          <span>${fmtKo(d)}</span>
+          <button class="dn" data-action="day-nav" data-d="1" aria-label="다음 날">›</button>
+        </div>
+      </div>
       <div class="actions">
         ${!isToday ? `<button class="btn btn-sm btn-ghost" data-action="pick-day" data-date="${t}">오늘로</button>` : ''}
         <button class="icon-btn" data-action="open-search" aria-label="검색">
@@ -2885,14 +3227,9 @@ function renderToday() {
         </button>
       </div>
     </div>
-    <div class="week-strip">
-      <button class="wk-arrow" data-action="week-nav" data-d="-7">‹</button>
-      <div class="week-days">${week}</div>
-      <button class="wk-arrow" data-action="week-nav" data-d="7">›</button>
-    </div>
     <div class="card today-sum">
-      <div class="ring-wrap">${ringHTML(pct, 76)}</div>
-      <div>
+      <div class="ring-wrap">${ringHTML(pct, 54, 6, '.8rem')}</div>
+      <div class="ts-body">
         <div class="ts-main">${doneMsg}</div>
         <div class="ts-sub">루틴 ${rs.filter(r => isRDone(r.id, d)).length}/${rs.length} · 할 일 ${ts.filter(x => x.done).length}/${ts.length}</div>
         ${streak > 0 || visitStreak >= 2 ? `<div class="ts-streak">
@@ -2901,48 +3238,59 @@ function renderToday() {
         </div>` : ''}
       </div>
     </div>
-    ${overdueHTML}
-    ${pfStrip}
-    <div class="quote-card" data-action="copy-quote" data-date="${d}" title="탭하면 복사돼요">
-      <div class="q-txt">“${esc(quote.t)}”</div>
-      <div class="q-author">— ${esc(quote.a)}</div>
-    </div>
-    <div class="card en-card">
-      <div class="card-title">🔤 오늘의 영어 <span class="hint">${eng.set}/${eng.sets}묶음 · 눌러서 예문</span></div>
-      <div class="en-list">
-        ${eng.words.map(w => `<button class="en-w" data-action="en-word">
-          <span class="en-top"><b>${esc(w.w)}</b><i>${esc(w.p)}</i><span>${esc(w.k)}</span></span>
-          <span class="en-ex"><em>${esc(w.e)}</em>${esc(w.t)}</span>
-        </button>`).join('')}
+    <div class="desk-cols today-cols">
+      <div>
+        ${past ? '' : todayFocusHTML(d, first, overdue)}
+        ${todayGoalsHTML(d, groups, rs)}
+        ${todoSec}
+        ${routineSec}
       </div>
-      <div class="en-ph">
-        <div class="ep-e">${esc(eng.phrase.e)}</div>
-        <div class="ep-k">${esc(eng.phrase.k)}</div>
-        <div class="ep-n">💡 ${esc(eng.phrase.n)}</div>
+      <div>
+        ${weekSchedHTML()}
+        ${monthMiniHTML()}
       </div>
     </div>
-    <div class="sec-head"><h2>🔁 루틴 <span class="cnt">${rs.filter(r => isRDone(r.id, d)).length}/${rs.length}</span></h2>
-      <button data-action="manage-routines">관리</button></div>
-    ${rs.length ? rs.map(r => routineItemHTML(r, d)).join('') :
-      `<div class="card empty"><span class="big">🔁</span>매일 반복할 루틴을 만들어 습관을 쌓아보세요<br><button class="btn btn-primary btn-sm" style="margin-top:10px" data-action="add-routine">＋ 루틴 만들기</button></div>`}
-    <div class="sec-head"><h2>✅ 할 일 <span class="cnt">${ts.filter(x => x.done).length}/${ts.length}</span></h2></div>
-    ${ts.length ? ts.map(x => todoHTML(x)).join('') :
-      `<div class="card empty"><span class="big">🌱</span>${isToday ? '오늘은' : '이 날은'} 아직 할 일이 없어요<br>＋ 버튼으로 추가해보세요</div>`}
-    <div class="sec-head"><h2>📊 기록 <span class="cnt">${activeTrackers().filter(tk => trackerVal(tk.id, d) !== undefined).length}/${activeTrackers().length}</span></h2>
-      <button data-action="manage-trackers">관리</button></div>
-    ${activeTrackers().length ? activeTrackers().map(tk => trackerRowHTML(tk, d)).join('') :
-      `<div class="card empty"><span class="big">📊</span>체중·독서·식단처럼 매일의 변화를 기록해보세요
-        <div class="preset-chips">
-          ${Object.entries(TRACKER_PRESETS).map(([k, p]) => `<button class="chip" data-action="preset-tracker" data-k="${k}">${p.emoji} ${p.name}</button>`).join('')}
-          <button class="chip accent" data-action="add-tracker">＋ 직접 만들기</button>
-        </div></div>`}
-    <div class="sec-head"><h2>🥗 식단 · 운동 · 독서 · 활동 <span class="cnt">${LIFE_ORDER.filter(k => lifeSummary(k, d)).length}/${LIFE_ORDER.length}</span></h2></div>
-    ${LIFE_ORDER.map(k => lifeRowHTML(k, d)).join('')}
-    ${energyCardHTML(d)}
-    <div class="sec-head"><h2>✍️ 글 <span class="cnt">${memosOn(d).length}</span></h2>
-      <button data-action="tab" data-tab="memos">메모 전체</button></div>
-    ${diaryCardHTML(d, { bare: true })}
-    ${reflHTML(d)}
+    <div class="desk-cols">
+      <div>
+        <div class="sec-head"><h2>📊 기록 <span class="cnt">${activeTrackers().filter(tk => trackerVal(tk.id, d) !== undefined).length}/${activeTrackers().length}</span></h2>
+          <button data-action="manage-trackers">관리</button></div>
+        ${activeTrackers().length ? activeTrackers().map(tk => trackerRowHTML(tk, d)).join('') :
+          `<div class="card empty"><span class="big">📊</span>체중·독서·식단처럼 매일의 변화를 기록해보세요
+            <div class="preset-chips">
+              ${Object.entries(TRACKER_PRESETS).map(([k, p]) => `<button class="chip" data-action="preset-tracker" data-k="${k}">${p.emoji} ${p.name}</button>`).join('')}
+              <button class="chip accent" data-action="add-tracker">＋ 직접 만들기</button>
+            </div></div>`}
+        <div class="sec-head"><h2>🥗 식단 · 운동 · 독서 · 활동 <span class="cnt">${LIFE_ORDER.filter(k => lifeSummary(k, d)).length}/${LIFE_ORDER.length}</span></h2></div>
+        ${LIFE_ORDER.map(k => lifeRowHTML(k, d)).join('')}
+        ${energyCardHTML(d)}
+      </div>
+      <div>
+        <div class="sec-head"><h2>✍️ 글 <span class="cnt">${memosOn(d).length}</span></h2>
+          <button data-action="tab" data-tab="memos">메모 전체</button></div>
+        ${diaryCardHTML(d, { bare: true })}
+        ${reflHTML(d)}
+        <div class="sec-head"><h2>☀️ 오늘의 한 줄</h2></div>
+        ${pfStrip}
+        <div class="quote-card" data-action="copy-quote" data-date="${d}" title="탭하면 복사돼요">
+          <div class="q-txt">“${esc(quote.t)}”</div>
+          <div class="q-author">— ${esc(quote.a)}</div>
+        </div>
+        <div class="card en-card">
+          <div class="card-title">🔤 오늘의 영어 <span class="hint">${eng.set}/${eng.sets}묶음 · 눌러서 예문</span></div>
+          <div class="en-list">
+            ${eng.words.map(w => `<button class="en-w" data-action="en-word">
+              <span class="en-top"><b>${esc(w.w)}</b><i>${esc(w.p)}</i><span>${esc(w.k)}</span></span>
+              <span class="en-ex"><em>${esc(w.e)}</em>${esc(w.t)}</span>
+            </button>`).join('')}
+          </div>
+          <div class="en-ph">
+            <div class="ep-e">${esc(eng.phrase.e)}</div>
+            <div class="ep-k">${esc(eng.phrase.k)}</div>
+            <div class="ep-n">💡 ${esc(eng.phrase.n)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   `;
   const ri = $('#refl-text');
   if (ri) ri.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveReflection(d); } });
@@ -3244,6 +3592,7 @@ function goalCardHTML(g) {
       ${metric ? `<span>${metric.link ? '💰 포트폴리오 · ' + (PF_LINK_LABEL[metric.link] || '') : (metric.dir === 'down' ? '📉' : '📈') + ' 측정 목표'}${metric.unit ? ' · ' + esc(metric.unit) : ''}</span>` :
         ms.length ? `<span>📍 단계 ${ms.filter(x => x.done).length}/${ms.length}</span>` : '<span>수동 진행률</span>'}
       ${ls.total ? `<span>🔗 연결된 할 일 ${ls.done}/${ls.total}</span>` : ''}
+      ${routinesOfGoal(g.id).map(r => `<span>🔁 ${esc(r.title)}${rCurStreak(r) > 0 ? ` 🔥${rCurStreak(r)}` : ''}</span>`).join('')}
       ${S.trackers.filter(tk => tk.goalId === g.id && !tk.archived).map(tk => {
         const last = lastTrackerEntry(tk);
         return last ? `<span>📊 ${esc(tk.name)} ${tk.type === 'number' ? fmtNum(last.v) + (tk.unit ? ' ' + esc(tk.unit) : '') : trackerDayCount(tk) + '일 기록'}</span>` : '';
@@ -4427,12 +4776,14 @@ function subLineHTML(st = { id: uid(), title: '', done: false }) {
     <button class="rm" data-action="modal-sub-rm" type="button">✕</button>
   </div>`;
 }
-function todoModal(id, presetDate) {
+// opts.pri: 새 할 일의 기본 중요도 (오늘 탭 '먼저 할 것'의 ＋는 2 = 높음)
+function todoModal(id, presetDate, opts = {}) {
   const t = id ? S.todos.find(x => x.id === id) : null;
   const d = t ? t.date : (presetDate || (V.tab === 'calendar' ? V.calSel : V.date));
   const tags = t ? [...(t.tags || [])] : [];
+  const pri0 = t ? t.priority : (opts.pri ?? 1);
   openModal(`
-    <div class="m-title">${t ? '할 일 수정' : '새 할 일'}</div>
+    <div class="m-title">${t ? '할 일 수정' : pri0 === 2 ? '🔥 먼저 할 일' : '새 할 일'}</div>
     <div class="field"><input class="input" id="td-title" placeholder="무엇을 할까요?" maxlength="100" value="${t ? esc(t.title) : ''}"></div>
     <div class="frow">
       <div class="field"><label>날짜</label><input class="input" type="date" id="td-date" value="${d}"></div>
@@ -4440,7 +4791,8 @@ function todoModal(id, presetDate) {
     </div>
     <div class="field"><label>우선순위</label>
       <div class="seg" id="td-pri">${PRI.map((p, i) =>
-        `<button type="button" class="${(t ? t.priority : 1) === i ? 'on' : ''}" data-pri="${i}">${p}</button>`).join('')}</div>
+        `<button type="button" class="${pri0 === i ? 'on' : ''}" data-pri="${i}">${p}</button>`).join('')}</div>
+      <div class="f-hint">'높음'으로 두면 오늘 탭 맨 위 🔥 먼저 할 것에 올라와요</div>
     </div>
     <div class="field"><label>서브태스크 체크리스트</label>
       <div class="sub-edit" id="td-subs">${(t && t.subtasks ? t.subtasks : []).map(subLineHTML).join('')}</div>
@@ -4465,7 +4817,7 @@ function todoModal(id, presetDate) {
     </div>
   `);
   // 우선순위 세그먼트
-  let pri = t ? t.priority : 1;
+  let pri = pri0;
   $('#td-pri').addEventListener('click', e => {
     const b = e.target.closest('[data-pri]'); if (!b) return;
     pri = +b.dataset.pri;
@@ -4571,6 +4923,7 @@ function todoMenu(id) {
     <div class="m-title" style="margin-bottom:8px">${esc(t.title.length > 22 ? t.title.slice(0, 22) + '…' : t.title)}</div>
     <div class="menu-list">
       <button class="btn" data-action="menu-edit" data-id="${id}">✏️ 수정</button>
+      <button class="btn" data-action="menu-first" data-id="${id}">${t.priority === 2 ? '↩️ 먼저 할 것에서 빼기' : '🔥 먼저 할 것으로 올리기'}</button>
       ${t.date !== today ? `<button class="btn" data-action="menu-today" data-id="${id}">📌 오늘로 가져오기</button>` : ''}
       <button class="btn" data-action="menu-tomorrow" data-id="${id}">⏭️ 내일로 미루기</button>
       <button class="btn" data-action="menu-move" data-id="${id}">📅 날짜 옮기기</button>
@@ -4583,9 +4936,11 @@ function todoMenu(id) {
 /* ============================================================
    모달: 루틴
    ============================================================ */
-function routineModal(id) {
+// opts.goalId: 오늘 탭 목표 아래 '＋ 새 루틴'에서 열면 그 목표에 미리 연결
+function routineModal(id, opts = {}) {
   const r = id ? S.routines.find(x => x.id === id) : null;
   const days = r ? [...r.days] : [0, 1, 2, 3, 4, 5, 6];
+  const gid0 = r ? (r.goalId || '') : (opts.goalId || '');
   openModal(`
     <div class="m-title">${r ? '루틴 수정' : '새 루틴'}</div>
     <div class="field"><input class="input" id="rt-title" placeholder="예: 아침 스트레칭, 영어 단어 20개" maxlength="60" value="${r ? esc(r.title) : ''}"></div>
@@ -4601,6 +4956,13 @@ function routineModal(id) {
     <div class="frow">
       <div class="field"><label>시간 (선택)</label><input class="input" type="time" id="rt-time" value="${r && r.time ? r.time : ''}"></div>
       <div class="field"><label>시작일</label><input class="input" type="date" id="rt-start" value="${r ? (r.startDate || todayStr()) : todayStr()}"></div>
+    </div>
+    <div class="field"><label>목표 연결 (선택)</label>
+      <select class="input" id="rt-goal">
+        <option value="">연결 안 함</option>
+        ${goalOptionsHTML(gid0)}
+      </select>
+      <div class="f-hint">목표에 연결하면 오늘 탭에서 그 목표 바로 아래에 함께 보여요</div>
     </div>
     ${r ? `<div class="field"><label>보관</label>
       <button class="btn btn-block ${r.archived ? 'btn-primary' : 'btn-ghost'}" id="rt-arch">${r.archived ? '📦 보관됨 — 눌러서 다시 사용' : '📦 보관하기 (기록은 유지, 목록에서 숨김)'}</button></div>` : ''}
@@ -4631,7 +4993,8 @@ function routineModal(id) {
     const title = $('#rt-title').value.trim();
     if (!title) { toast('루틴 이름을 입력해주세요'); return; }
     if (!days.length) { toast('요일을 하나 이상 선택해주세요'); return; }
-    const data = { title, days: [...days].sort(), time: $('#rt-time').value || null, startDate: $('#rt-start').value || todayStr(), archived };
+    const data = { title, days: [...days].sort(), time: $('#rt-time').value || null, startDate: $('#rt-start').value || todayStr(), archived,
+      goalId: $('#rt-goal').value || null };
     if (r) Object.assign(r, data);
     else S.routines.push({ id: uid(), createdAt: new Date().toISOString(), ...data });
     save(); closeModal(); render();
@@ -4661,16 +5024,62 @@ function routinesManager() {
     <div class="m-title">루틴 관리
       <button class="btn btn-primary btn-sm" data-action="add-routine">＋ 새 루틴</button></div>
     <div class="menu-list">
-      ${act.map(r => `<button class="btn" data-action="edit-routine-m" data-id="${r.id}">
-        <span style="flex:1;text-align:left">${esc(r.title)}</span>
-        <span class="chip">${r.days.length === 7 ? '매일' : r.days.map(i => KD[i]).join('·')}</span>
+      ${act.map(r => {
+        const g = r.goalId ? goalById(r.goalId) : null;
+        return `<button class="btn" data-action="edit-routine-m" data-id="${r.id}">
+        <span style="flex:1;text-align:left;min-width:0">${esc(r.title)}${g ? `<small class="rm-goal">🎯 ${esc(g.title)}</small>` : ''}</span>
+        <span class="chip">${daysLabel(r.days)}</span>
         ${rCurStreak(r) > 0 ? `<span class="chip accent">🔥${rCurStreak(r)}</span>` : ''}
-      </button>`).join('') || '<div class="empty">루틴이 없어요</div>'}
+      </button>`;
+      }).join('') || '<div class="empty">루틴이 없어요</div>'}
       ${arch.length ? `<div class="sr-date">📦 보관됨</div>` + arch.map(r =>
         `<button class="btn" style="opacity:.6" data-action="edit-routine-m" data-id="${r.id}">
           <span style="flex:1;text-align:left">${esc(r.title)}</span></button>`).join('') : ''}
     </div>
   `);
+}
+
+/* 목표 ↔ 루틴 연결 고르기 — 오늘 탭 목표의 '＋ 루틴 연결 / 🔁 루틴 N개' */
+function goalRoutinesModal(gid) {
+  const g = goalById(gid); if (!g) return;
+  const list = activeRoutines();
+  openModal(`
+    <div class="m-title">🔁 목표에 루틴 연결</div>
+    <p class="m-desc"><b>${esc(g.title)}</b> (${periodShort(g.type, g.period)})을(를) 위해 꾸준히 할 루틴을 골라주세요.
+      오늘 탭에서 이 목표 바로 아래에 함께 보여요.</p>
+    <div class="menu-list" id="gr-list">
+      ${list.map(r => {
+        const other = r.goalId && r.goalId !== gid ? goalById(r.goalId) : null;
+        return `<button type="button" class="btn gr-pick ${r.goalId === gid ? 'on' : ''}" data-rid="${r.id}" aria-pressed="${r.goalId === gid}">
+          <span class="gr-box">✓</span>
+          <span style="flex:1;text-align:left;min-width:0">${esc(r.title)}${other ? `<small class="rm-goal">지금 연결: ${esc(other.title)}</small>` : ''}</span>
+          <span class="chip">${daysLabel(r.days)}</span>
+        </button>`;
+      }).join('') || '<div class="empty" style="padding:18px 10px">아직 루틴이 없어요</div>'}
+    </div>
+    <button class="add-line" data-action="goal-new-routine" data-id="${gid}" type="button">＋ 이 목표를 위한 새 루틴 만들기</button>
+    <div class="m-actions">
+      <button class="btn" data-action="close-modal">취소</button>
+      <button class="btn btn-primary" id="gr-save" style="flex:1">저장</button>
+    </div>
+  `);
+  $('#gr-list').addEventListener('click', e => {
+    const b = e.target.closest('.gr-pick'); if (!b) return;
+    const on = !b.classList.contains('on');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  $('#gr-save').onclick = () => {
+    let n = 0;
+    $$('#gr-list .gr-pick').forEach(b => {
+      const r = S.routines.find(x => x.id === b.dataset.rid); if (!r) return;
+      if (b.classList.contains('on')) { if (r.goalId !== gid) { r.goalId = gid; n++; } }
+      else if (r.goalId === gid) { r.goalId = null; n++; }
+    });
+    if (n) save();
+    closeModal(); render();
+    if (n) toast('루틴 연결을 바꿨어요 🔁');
+  };
 }
 
 /* ============================================================
@@ -5563,11 +5972,13 @@ function goalModal(id, opts) {
   if (g) $('#gl-del').onclick = async () => {
     if (await confirmDlg('목표 삭제', `'${g.title}' 목표를 삭제할까요?`, { danger: true, ok: '삭제' })) {
       const todoIds = S.todos.filter(x => x.goalId === g.id).map(x => x.id);
+      const routineIds = S.routines.filter(x => x.goalId === g.id).map(x => x.id);
       deleteWithUndo({
-        keys: ['goals', 'todos'], type: 'goal', data: { item: g, todoIds },
+        keys: ['goals', 'todos', 'routines'], type: 'goal', data: { item: g, todoIds, routineIds },
         del: () => {
           S.goals = S.goals.filter(x => x.id !== g.id);
           S.todos.forEach(t => { if (t.goalId === g.id) t.goalId = null; });
+          S.routines.forEach(r => { if (r.goalId === g.id) r.goalId = null; });
         },
         msg: '목표를 삭제했어요'
       });
@@ -6201,8 +6612,24 @@ async function runAction(a, el, e = { stopPropagation() {}, preventDefault() {} 
       break;
 
     /* --- 오늘 --- */
-    case 'pick-day': V.date = el.dataset.date; render(); break;
-    case 'week-nav': V.date = addDays(V.date, +el.dataset.d); render(); break;
+    case 'pick-day':
+      setDate(el.dataset.date); render();
+      // 아래쪽 '이번 주 · 이번 달'에서 골랐으면 그 날의 내용이 있는 맨 위로
+      if (window.scrollY > 120) window.scrollTo({ top: 0, behavior: 'smooth' });
+      break;
+    case 'day-nav': { const n = +el.dataset.d; setDate(addDays(V.date, n)); render(); slideAnim(n); break; }
+    case 'wk-nav': V.wkShift += +el.dataset.d; render(); break;
+    case 'mo-nav': V.moShift += +el.dataset.d; render(); break;
+    case 'od-more': V.odAll = !V.odAll; render(); break;
+    case 'add-first': todoModal(null, el.dataset.date, { pri: 2 }); break;
+    case 'today-goal-add':
+      V.goalType = el.dataset.type; V.goalKey[el.dataset.type] = el.dataset.key;
+      goalModal(); break;
+    case 'goal-routines': goalRoutinesModal(id); break;
+    case 'goal-new-routine': routineModal(null, { goalId: id }); break;
+    case 'open-cal':
+      V.calMonth = el.dataset.k; V.calSel = el.dataset.date; V.calView = 'month';
+      setTab('calendar'); break;
     case 'toggle-todo': {
       const t = S.todos.find(x => x.id === id); if (!t) break;
       t.done = !t.done;
@@ -6440,6 +6867,13 @@ async function runAction(a, el, e = { stopPropagation() {}, preventDefault() {} 
     /* --- 할 일 메뉴 --- */
     case 'menu-edit': closeModal(); todoModal(id); break;
     case 'menu-move': closeModal(); moveDateModal(id); break;
+    case 'menu-first': {                     // 🔥 먼저 할 것 = 중요도 '높음'
+      const t = S.todos.find(x => x.id === id);
+      if (t) { t.priority = t.priority === 2 ? 1 : 2; save(); }
+      closeModal(); render();
+      toast(t && t.priority === 2 ? '먼저 할 것에 올렸어요 🔥' : '먼저 할 것에서 뺐어요');
+      break;
+    }
     case 'move-to': moveTodoTo(id, el.dataset.date); break;
     case 'menu-today': {
       const t = S.todos.find(x => x.id === id);
@@ -6524,7 +6958,7 @@ let lastDay = todayStr();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && todayStr() !== lastDay) {
     lastDay = todayStr();
-    if (V.date < lastDay) V.date = lastDay;
+    if (V.date < lastDay) setDate(lastDay);
     V.calMonth = monthKeyOf(lastDay); V.calSel = lastDay;
     trackVisit();
     render();
@@ -6556,7 +6990,7 @@ function hidePeek() { const p = $('#swipe-peek'); p.classList.remove('on'); p.st
 function commitSwipe(dir) {
   const el = document.querySelector('.view.active');
   if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; }
-  if (V.tab === 'today') V.date = addDays(V.date, dir);
+  if (V.tab === 'today') setDate(addDays(V.date, dir));
   else if (V.tab === 'calendar') V.calMonth = periodShift('month', V.calMonth, dir);
   render();
   slideAnim(dir);
